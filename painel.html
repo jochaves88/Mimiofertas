@@ -107,10 +107,10 @@
 
   <!-- ================= ABAS MOBILE (TABS) ================= -->
   <div class="bg-slate-900 border-b border-slate-800/80 px-2 sm:px-4">
-    <div class="max-w-4xl mx-auto flex gap-1 sm:gap-3">
+    <div class="max-w-4xl mx-auto flex gap-1 sm:gap-2">
       <button 
         id="tab-btn-minerar" 
-        class="flex-1 py-3 border-b-2 border-orange-500 text-orange-400 font-bold text-[11px] sm:text-sm text-center flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer transition-colors min-h-[44px]"
+        class="flex-1 py-3 border-b-2 border-orange-500 text-orange-400 font-bold text-[10px] sm:text-xs md:text-sm text-center flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer transition-colors min-h-[44px]"
       >
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -120,7 +120,7 @@
 
       <button 
         id="tab-btn-publicados" 
-        class="flex-1 py-3 border-b-2 border-transparent text-slate-400 hover:text-slate-200 font-bold text-[11px] sm:text-sm text-center flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer transition-colors min-h-[44px]"
+        class="flex-1 py-3 border-b-2 border-transparent text-slate-400 hover:text-slate-200 font-bold text-[10px] sm:text-xs md:text-sm text-center flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer transition-colors min-h-[44px]"
       >
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
@@ -130,13 +130,23 @@
 
       <button 
         id="tab-btn-personalizar" 
-        class="flex-1 py-3 border-b-2 border-transparent text-slate-400 hover:text-slate-200 font-bold text-[11px] sm:text-sm text-center flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer transition-colors min-h-[44px]"
+        class="flex-1 py-3 border-b-2 border-transparent text-slate-400 hover:text-slate-200 font-bold text-[10px] sm:text-xs md:text-sm text-center flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer transition-colors min-h-[44px]"
       >
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4 5 5 0 012-4.24V7a3 3 0 013-3 3 3 0 013 3v5.76A5 5 0 0113 17a4 4 0 01-4 4zm0 0v-4m10-7a3 3 0 00-3-3m0 0a3 3 0 00-3 3m3-3v6m6 0a3 3 0 01-3 3m3-3a3 3 0 00-3-3"/>
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
         </svg>
         <span class="truncate">3. Personalizar</span>
+      </button>
+
+      <button 
+        id="tab-btn-integracoes" 
+        class="flex-1 py-3 border-b-2 border-transparent text-slate-400 hover:text-slate-200 font-bold text-[10px] sm:text-xs md:text-sm text-center flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer transition-colors min-h-[44px]"
+      >
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+        </svg>
+        <span class="truncate">4. Integrações</span>
       </button>
     </div>
   </div>
@@ -829,6 +839,221 @@
         <p class="text-center text-[11px] text-slate-400 leading-relaxed">
           ⚡ Ao salvar, a personalização é gravada no banco PostgreSQL via Supabase e refletida na vitrine e no painel em tempo real.
         </p>
+      </div>
+
+    </section>
+
+    <!-- ================= SEÇÃO: ABA INTEGRAÇÕES ================= -->
+    <section id="tab-integracoes" class="hidden space-y-5">
+      
+      <!-- Cabeçalho da Aba -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-lg">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-orange-600 to-amber-500 flex items-center justify-center text-white shadow-md shadow-orange-500/20 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-white">Integrações &amp; Chaves de API</h2>
+            <p class="text-xs text-slate-400">Conecte suas próprias credenciais para gerar links e minerar com sua conta de afiliado.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card: Integração Shopee Open API -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-lg space-y-4">
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-orange-500/10 text-orange-400 flex items-center justify-center font-bold text-xs shrink-0">
+              <svg class="w-4 h-4 text-orange-400" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M19.5 7h-2.1c-.2-2.3-2.1-4-4.4-4-2.4 0-4.3 1.7-4.4 4H6.5C5.1 7 4 8.1 4 9.5v10C4 20.9 5.1 22 6.5 22h11c1.4 0 2.5-1.1 2.5-2.5v-10c0-1.4-1.1-2.5-2.5-2.5zm-6.5-2c1.3 0 2.3.9 2.4 2.1h-4.8c.1-1.2 1.1-2.1 2.4-2.1zm5 14.5c0 .3-.2.5-.5.5h-11c-.3 0-.5-.2-.5-.5v-10c0-.3.2-.5.5-.5h11c.3 0 .5.2.5.5v10z"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                Shopee Open API (Afiliados)
+              </h3>
+              <p class="text-[11px] text-slate-400">Mineração ao vivo e geração de links comissionados</p>
+            </div>
+          </div>
+
+          <!-- Badge de Status -->
+          <div id="badge-shopee-status" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">
+            <span class="w-2 h-2 rounded-full bg-slate-400 animate-pulse"></span>
+            <span id="badge-shopee-status-text">Verificando...</span>
+          </div>
+        </div>
+
+        <!-- Campos de Configuração -->
+        <div class="space-y-3.5">
+          <div>
+            <label for="input-shopee-app-id" class="block text-xs font-bold text-slate-300 mb-1.5">
+              Shopee App ID
+            </label>
+            <input 
+              type="text" 
+              id="input-shopee-app-id" 
+              placeholder="Ex: 18100000000"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-orange-500 transition-colors"
+            />
+            <p class="mt-1 text-[10px] text-slate-500">ID numérico do aplicativo cadastrado na Open API da Shopee.</p>
+          </div>
+
+          <div>
+            <label for="input-shopee-secret" class="block text-xs font-bold text-slate-300 mb-1.5">
+              Shopee Secret Key
+            </label>
+            <div class="relative">
+              <input 
+                type="password" 
+                id="input-shopee-secret" 
+                placeholder="Cole o Secret da Shopee"
+                class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-3.5 pr-10 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-orange-500 transition-colors"
+              />
+              <button 
+                type="button" 
+                id="btn-toggle-shopee-secret" 
+                class="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
+                title="Mostrar/Ocultar Secret"
+              >
+                <svg id="icon-secret-hidden" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                </svg>
+                <svg id="icon-secret-visible" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/>
+                </svg>
+              </button>
+            </div>
+            <p class="mt-1 text-[10px] text-slate-500">Chave secreta de autenticação HMAC-SHA256 da Shopee.</p>
+          </div>
+        </div>
+
+        <!-- Box de Feedback de Ações (Sucesso / Erro) -->
+        <div id="shopee-feedback-box" class="hidden p-3 rounded-xl text-xs flex items-start gap-2.5 transition-all">
+          <div id="shopee-feedback-icon" class="shrink-0 mt-0.5"></div>
+          <div id="shopee-feedback-text" class="flex-1 text-[11px] leading-relaxed"></div>
+        </div>
+
+        <!-- Botões de Ação -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2">
+          <button 
+            type="button" 
+            id="btn-testar-shopee" 
+            class="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer active:scale-95"
+          >
+            <svg id="icon-testar-shopee" class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+            <span id="label-testar-shopee">Testar Conexão</span>
+          </button>
+
+          <button 
+            type="button" 
+            id="btn-salvar-shopee" 
+            class="min-h-[44px] flex-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-500 hover:to-amber-400 text-white font-black text-xs shadow-lg shadow-orange-600/30 flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95"
+          >
+            <svg id="icon-salvar-shopee" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/>
+            </svg>
+            <span id="label-salvar-shopee">Salvar Credenciais Criptografadas</span>
+          </button>
+
+          <button 
+            type="button" 
+            id="btn-remover-shopee" 
+            class="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-red-500/50 hover:bg-red-500/10 text-slate-400 hover:text-red-400 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            title="Remover credenciais da loja e voltar ao padrão"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+            </svg>
+            <span>Remover</span>
+          </button>
+        </div>
+
+        <!-- Guia Retrátil: Onde achar credenciais -->
+        <div class="border-t border-slate-800/80 pt-3">
+          <button 
+            type="button" 
+            id="btn-toggle-shopee-guia" 
+            class="w-full flex items-center justify-between text-xs font-bold text-slate-400 hover:text-slate-200 transition-colors py-1 cursor-pointer"
+          >
+            <span class="flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              <span>Onde encontrar meu App ID e Secret na Shopee?</span>
+            </span>
+            <svg id="icon-chevron-shopee-guia" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+
+          <div id="shopee-guia-content" class="hidden mt-3 p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 text-xs text-slate-300 space-y-2 leading-relaxed">
+            <div class="flex items-start gap-2">
+              <span class="w-5 h-5 rounded-full bg-orange-600/30 text-orange-400 flex items-center justify-center font-bold text-[10px] shrink-0 mt-0.5">1</span>
+              <span>Acesse o painel oficial em <a href="https://affiliate.shopee.com.br" target="_blank" rel="noopener noreferrer" class="text-orange-400 underline font-semibold">affiliate.shopee.com.br</a> com sua conta de afiliado.</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="w-5 h-5 rounded-full bg-orange-600/30 text-orange-400 flex items-center justify-center font-bold text-[10px] shrink-0 mt-0.5">2</span>
+              <span>No menu lateral esquerdo, navegue até a seção <strong>API Aberta</strong> (Open API).</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="w-5 h-5 rounded-full bg-orange-600/30 text-orange-400 flex items-center justify-center font-bold text-[10px] shrink-0 mt-0.5">3</span>
+              <span>Copie seu <strong>App ID</strong> numérico e a <strong>Chave Secreta (Secret)</strong> gerada e cole nos campos acima.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Aviso de Segurança AES-256 -->
+        <div class="p-3 rounded-xl bg-slate-950/40 border border-slate-800 flex items-center gap-2.5 text-[11px] text-slate-400">
+          <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+          <span><strong>Criptografia Ativa:</strong> As credenciais são criptografadas com chave AES-256 no servidor antes de gravar no Supabase e nunca retornam descriptografadas para o navegador.</span>
+        </div>
+      </div>
+
+      <!-- Grid de Futuras Integrações Preparadas -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <!-- Card Futuro 1: Google Gemini -->
+        <div class="bg-slate-900 border border-slate-800/80 rounded-2xl p-4 sm:p-5 flex flex-col justify-between opacity-80 hover:opacity-100 transition-opacity">
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <div class="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-400 flex items-center justify-center font-bold text-xs">
+                AI
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-slate-800 text-slate-400 border border-slate-700">
+                Em breve
+              </span>
+            </div>
+            <h4 class="text-xs sm:text-sm font-bold text-white mb-1">Google Gemini &amp; IA UGC</h4>
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+              Conecte sua própria chave da Google AI para gerar copys persuasivas e fotografias ambientadas de produtos.
+            </p>
+          </div>
+        </div>
+
+        <!-- Card Futuro 2: Pinterest API v5 -->
+        <div class="bg-slate-900 border border-slate-800/80 rounded-2xl p-4 sm:p-5 flex flex-col justify-between opacity-80 hover:opacity-100 transition-opacity">
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <div class="w-8 h-8 rounded-lg bg-red-500/10 text-red-400 flex items-center justify-center font-bold text-xs">
+                P
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-slate-800 text-slate-400 border border-slate-700">
+                Em breve
+              </span>
+            </div>
+            <h4 class="text-xs sm:text-sm font-bold text-white mb-1">Pinterest API v5</h4>
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+              Autenticação direta OAuth 2.0 para publicação automática de Pins diretamente nas suas pastas temáticas.
+            </p>
+          </div>
+        </div>
       </div>
 
     </section>

@@ -135,9 +135,11 @@
   const tabBtnMinerar = document.getElementById('tab-btn-minerar');
   const tabBtnPublicados = document.getElementById('tab-btn-publicados');
   const tabBtnPersonalizar = document.getElementById('tab-btn-personalizar');
+  const tabBtnIntegracoes = document.getElementById('tab-btn-integracoes');
   const tabMinerar = document.getElementById('tab-minerar');
   const tabPublicados = document.getElementById('tab-publicados');
   const tabPersonalizar = document.getElementById('tab-personalizar');
+  const tabIntegracoes = document.getElementById('tab-integracoes');
   const badgeTotalPublicados = document.getElementById('badge-total-publicados');
 
   // Filtros Accordion
@@ -438,6 +440,9 @@
     tabBtnMinerar.addEventListener('click', () => switchTab('minerar'));
     tabBtnPublicados.addEventListener('click', () => switchTab('publicados'));
     tabBtnPersonalizar.addEventListener('click', () => switchTab('personalizar'));
+    if (tabBtnIntegracoes) {
+      tabBtnIntegracoes.addEventListener('click', () => switchTab('integracoes'));
+    }
 
     // Accordion Filtros Geral
     btnToggleFiltros.addEventListener('click', () => {
@@ -540,13 +545,16 @@
 
     // Personalização White-Label
     setupPersonalizacaoEvents();
+
+    // Integrações & Chaves de API
+    setupIntegracoesEvents();
   }
 
   function switchTab(tab) {
     activeTab = tab;
 
     // Reset botões de aba
-    [tabBtnMinerar, tabBtnPublicados, tabBtnPersonalizar].forEach(btn => {
+    [tabBtnMinerar, tabBtnPublicados, tabBtnPersonalizar, tabBtnIntegracoes].forEach(btn => {
       if (btn) {
         btn.classList.remove('border-orange-500', 'text-orange-400');
         btn.classList.add('border-transparent', 'text-slate-400');
@@ -557,6 +565,7 @@
       tabMinerar.classList.remove('hidden');
       tabPublicados.classList.add('hidden');
       if (tabPersonalizar) tabPersonalizar.classList.add('hidden');
+      if (tabIntegracoes) tabIntegracoes.classList.add('hidden');
       tabBtnMinerar.classList.add('border-orange-500', 'text-orange-400');
       tabBtnMinerar.classList.remove('border-transparent', 'text-slate-400');
       mobileActionBarMinerar.classList.remove('hidden');
@@ -565,6 +574,7 @@
       tabMinerar.classList.add('hidden');
       tabPublicados.classList.remove('hidden');
       if (tabPersonalizar) tabPersonalizar.classList.add('hidden');
+      if (tabIntegracoes) tabIntegracoes.classList.add('hidden');
       tabBtnPublicados.classList.add('border-orange-500', 'text-orange-400');
       tabBtnPublicados.classList.remove('border-transparent', 'text-slate-400');
       mobileActionBarMinerar.classList.add('hidden');
@@ -574,12 +584,27 @@
       tabMinerar.classList.add('hidden');
       tabPublicados.classList.add('hidden');
       if (tabPersonalizar) tabPersonalizar.classList.remove('hidden');
+      if (tabIntegracoes) tabIntegracoes.classList.add('hidden');
       tabBtnPersonalizar.classList.add('border-orange-500', 'text-orange-400');
       tabBtnPersonalizar.classList.remove('border-transparent', 'text-slate-400');
       mobileActionBarMinerar.classList.add('hidden');
       mobileActionBarExcluir.classList.add('hidden');
       if (typeof carregarConfigFormulario === 'function') {
         carregarConfigFormulario();
+      }
+    } else if (tab === 'integracoes') {
+      tabMinerar.classList.add('hidden');
+      tabPublicados.classList.add('hidden');
+      if (tabPersonalizar) tabPersonalizar.classList.add('hidden');
+      if (tabIntegracoes) tabIntegracoes.classList.remove('hidden');
+      if (tabBtnIntegracoes) {
+        tabBtnIntegracoes.classList.add('border-orange-500', 'text-orange-400');
+        tabBtnIntegracoes.classList.remove('border-transparent', 'text-slate-400');
+      }
+      mobileActionBarMinerar.classList.add('hidden');
+      mobileActionBarExcluir.classList.add('hidden');
+      if (typeof carregarIntegracoes === 'function') {
+        carregarIntegracoes();
       }
     }
   }
@@ -3114,6 +3139,287 @@
     // Botão Salvar
     if (btnSalvar) {
       btnSalvar.addEventListener('click', salvarPersonalizacao);
+    }
+  }
+
+  // ================= ABA INTEGRAÇÕES (SHOPEE & SUPABASE) =================
+  let integracoesState = {
+    shopee: {
+      connected: false,
+      appId: '',
+      hasSecret: false,
+      source: 'padrao'
+    }
+  };
+
+  function updateShopeeStatusBadge(connected, source, checking = false) {
+    const badge = document.getElementById('badge-shopee-status');
+    if (!badge) return;
+
+    badge.className = 'self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border transition-all';
+
+    if (checking) {
+      badge.classList.add('bg-slate-800', 'text-slate-300', 'border-slate-700');
+      badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-400 animate-pulse"></span><span>Verificando...</span>';
+      return;
+    }
+
+    if (connected && source === 'loja') {
+      badge.classList.add('bg-emerald-500/10', 'text-emerald-400', 'border-emerald-500/30');
+      badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Conectado (Chave da Loja)</span>';
+    } else if (connected && source === 'padrao') {
+      badge.classList.add('bg-sky-500/10', 'text-sky-400', 'border-sky-500/30');
+      badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-sky-400"></span><span>Conectado (Credenciais Padrão)</span>';
+    } else {
+      badge.classList.add('bg-amber-500/10', 'text-amber-400', 'border-amber-500/30');
+      badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Não Conectado</span>';
+    }
+  }
+
+  function showShopeeFeedback(type, message) {
+    const box = document.getElementById('shopee-feedback-box');
+    const icon = document.getElementById('shopee-feedback-icon');
+    const text = document.getElementById('shopee-feedback-text');
+    if (!box || !icon || !text) return;
+
+    box.className = 'p-3 rounded-xl text-xs flex items-start gap-2.5 transition-all border';
+
+    if (type === 'success') {
+      box.classList.add('bg-emerald-950/40', 'border-emerald-500/40', 'text-emerald-200');
+      icon.innerHTML = `<svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+      </svg>`;
+    } else if (type === 'error') {
+      box.classList.add('bg-red-950/40', 'border-red-500/40', 'text-red-200');
+      icon.innerHTML = `<svg class="w-4 h-4 text-red-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+      </svg>`;
+    } else {
+      box.classList.add('bg-slate-950/40', 'border-slate-800', 'text-slate-300');
+      icon.innerHTML = `<svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>`;
+    }
+
+    text.textContent = message;
+    box.classList.remove('hidden');
+  }
+
+  async function carregarIntegracoes() {
+    updateShopeeStatusBadge(false, '', true);
+
+    const inputAppId = document.getElementById('input-shopee-app-id');
+    const inputSecret = document.getElementById('input-shopee-secret');
+
+    try {
+      const res = await fetch('/api/integracoes', {
+        headers: {
+          'x-admin-password': adminPassword
+        }
+      });
+
+      if (!res.ok) {
+        throw new Error(`Erro ${res.status}: Não foi possível carregar as integrações.`);
+      }
+
+      const data = await res.json();
+      if (data.ok && data.shopee) {
+        integracoesState.shopee = data.shopee;
+
+        if (inputAppId) {
+          inputAppId.value = data.shopee.appId || '';
+        }
+
+        if (inputSecret) {
+          inputSecret.value = '';
+          if (data.shopee.hasSecret) {
+            inputSecret.placeholder = '•••••••••••••••• (já configurado no banco)';
+          } else {
+            inputSecret.placeholder = 'Cole o Secret da Shopee';
+          }
+        }
+
+        updateShopeeStatusBadge(data.shopee.connected, data.shopee.source, false);
+      }
+    } catch (err) {
+      console.error('Erro ao carregar integrações:', err);
+      updateShopeeStatusBadge(false, 'erro', false);
+      showShopeeFeedback('error', 'Falha ao obter status das integrações: ' + err.message);
+    }
+  }
+
+  function setupIntegracoesEvents() {
+    const inputAppId = document.getElementById('input-shopee-app-id');
+    const inputSecret = document.getElementById('input-shopee-secret');
+    const btnToggleSecret = document.getElementById('btn-toggle-shopee-secret');
+    const iconSecretHidden = document.getElementById('icon-secret-hidden');
+    const iconSecretVisible = document.getElementById('icon-secret-visible');
+    const btnTestar = document.getElementById('btn-testar-shopee');
+    const labelTestar = document.getElementById('label-testar-shopee');
+    const iconTestar = document.getElementById('icon-testar-shopee');
+    const btnSalvar = document.getElementById('btn-salvar-shopee');
+    const labelSalvar = document.getElementById('label-salvar-shopee');
+    const iconSalvar = document.getElementById('icon-salvar-shopee');
+    const btnRemover = document.getElementById('btn-remover-shopee');
+    const btnToggleGuia = document.getElementById('btn-toggle-shopee-guia');
+    const guiaContent = document.getElementById('shopee-guia-content');
+    const chevronGuia = document.getElementById('icon-chevron-shopee-guia');
+
+    // 1. Toggle Ver/Ocultar Secret
+    if (btnToggleSecret && inputSecret) {
+      btnToggleSecret.addEventListener('click', () => {
+        const isPassword = inputSecret.type === 'password';
+        inputSecret.type = isPassword ? 'text' : 'password';
+        if (iconSecretHidden && iconSecretVisible) {
+          iconSecretHidden.classList.toggle('hidden', isPassword);
+          iconSecretVisible.classList.toggle('hidden', !isPassword);
+        }
+      });
+    }
+
+    // 2. Toggle Guia de Credenciais Shopee
+    if (btnToggleGuia && guiaContent) {
+      btnToggleGuia.addEventListener('click', () => {
+        guiaContent.classList.toggle('hidden');
+        if (chevronGuia) {
+          chevronGuia.classList.toggle('rotate-180');
+        }
+      });
+    }
+
+    // 3. Testar Conexão Shopee
+    if (btnTestar) {
+      btnTestar.addEventListener('click', async () => {
+        const appId = (inputAppId?.value || '').trim();
+        const secret = (inputSecret?.value || '').trim();
+
+        if (!appId && !integracoesState.shopee.appId) {
+          showShopeeFeedback('error', 'Informe o Shopee App ID para realizar o teste.');
+          return;
+        }
+
+        btnTestar.disabled = true;
+        if (labelTestar) labelTestar.textContent = 'Testando...';
+        if (iconTestar) iconTestar.classList.add('animate-spin');
+
+        try {
+          const res = await fetch('/api/integracoes', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-admin-password': adminPassword
+            },
+            body: JSON.stringify({
+              action: 'test',
+              appId,
+              secret
+            })
+          });
+
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            showShopeeFeedback('success', data.message || 'Conexão validada com sucesso com a Shopee!');
+            showToast('Conexão com a Shopee validada!');
+          } else {
+            showShopeeFeedback('error', data.error || 'Falha ao validar credenciais da Shopee.');
+          }
+        } catch (err) {
+          showShopeeFeedback('error', 'Erro de rede ao testar conexão: ' + err.message);
+        } finally {
+          btnTestar.disabled = false;
+          if (labelTestar) labelTestar.textContent = 'Testar Conexão';
+          if (iconTestar) iconTestar.classList.remove('animate-spin');
+        }
+      });
+    }
+
+    // 4. Salvar Credenciais Shopee (Criptografadas no Supabase)
+    if (btnSalvar) {
+      btnSalvar.addEventListener('click', async () => {
+        const appId = (inputAppId?.value || '').trim();
+        const secret = (inputSecret?.value || '').trim();
+
+        if (!appId) {
+          showShopeeFeedback('error', 'O campo Shopee App ID é obrigatório.');
+          return;
+        }
+
+        if (!secret && !integracoesState.shopee.hasSecret) {
+          showShopeeFeedback('error', 'Informe o Shopee Secret Key para conectar.');
+          return;
+        }
+
+        btnSalvar.disabled = true;
+        if (labelSalvar) labelSalvar.textContent = 'Salvando no Supabase...';
+        if (iconSalvar) iconSalvar.classList.add('animate-spin');
+
+        try {
+          const res = await fetch('/api/integracoes', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-admin-password': adminPassword
+            },
+            body: JSON.stringify({
+              action: 'save',
+              appId,
+              secret
+            })
+          });
+
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            showShopeeFeedback('success', 'Credenciais criptografadas (AES-256) e salvas no Supabase!');
+            showToast('Credenciais salvas no banco com sucesso!');
+            await carregarIntegracoes();
+          } else {
+            showShopeeFeedback('error', data.error || 'Erro ao salvar credenciais.');
+          }
+        } catch (err) {
+          showShopeeFeedback('error', 'Erro de rede ao salvar credenciais: ' + err.message);
+        } finally {
+          btnSalvar.disabled = false;
+          if (labelSalvar) labelSalvar.textContent = 'Salvar Credenciais Criptografadas';
+          if (iconSalvar) iconSalvar.classList.remove('animate-spin');
+        }
+      });
+    }
+
+    // 5. Remover Credenciais da Loja
+    if (btnRemover) {
+      btnRemover.addEventListener('click', async () => {
+        if (!confirm('Deseja realmente remover as credenciais personalizadas desta loja? O sistema passará a usar as credenciais padrão do servidor.')) {
+          return;
+        }
+
+        btnRemover.disabled = true;
+
+        try {
+          const res = await fetch('/api/integracoes', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-admin-password': adminPassword
+            },
+            body: JSON.stringify({
+              action: 'remove'
+            })
+          });
+
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            showShopeeFeedback('success', 'Credenciais da loja removidas. Usando credenciais padrão do servidor.');
+            showToast('Credenciais removidas!');
+            await carregarIntegracoes();
+          } else {
+            showShopeeFeedback('error', data.error || 'Erro ao remover credenciais.');
+          }
+        } catch (err) {
+          showShopeeFeedback('error', 'Erro de conexão: ' + err.message);
+        } finally {
+          btnRemover.disabled = false;
+        }
+      });
     }
   }
 

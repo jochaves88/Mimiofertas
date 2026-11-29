@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const { getShopeeCredentials } = require('./_shopee-creds');
 
 function checkAuth(req) {
   const adminPassword = process.env.ADMIN_PASSWORD;
@@ -31,12 +32,12 @@ module.exports = async (req, res) => {
     return res.status(401).json({ error: 'Não autorizado. Senha de admin inválida.' });
   }
 
-  const appId = process.env.SHOPEE_APP_ID;
-  const secret = process.env.SHOPEE_SECRET;
+  const slugParam = (req.query?.slug || req.query?.loja || '').trim();
+  const { appId, secret } = await getShopeeCredentials(slugParam);
 
   if (!appId || !secret) {
     return res.status(500).json({
-      error: 'SHOPEE_APP_ID ou SHOPEE_SECRET não configurados no ambiente Vercel.'
+      error: 'Nenhuma credencial da Shopee configurada (nem na loja nem no ambiente Vercel).'
     });
   }
 
