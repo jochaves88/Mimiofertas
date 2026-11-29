@@ -1,10 +1,10 @@
 {
-  "nomeLoja": "Mimi Ofertas",
-  "slogan": "Os melhores achadinhos da Shopee selecionados para você",
+  "nomeLoja": "Loja Atualizada",
+  "slogan": "Slogan Atualizado",
   "logoUrl": "",
   "cores": {
-    "primaria": "#ee4d2d",
-    "secundaria": "#ff7337",
+    "primaria": "#059669",
+    "secundaria": "#10b981",
     "fundo": "#f8fafc",
     "texto": "#0f172a",
     "botaoTexto": "#ffffff"

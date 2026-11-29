@@ -73,12 +73,22 @@
     setupEventListeners();
   }
 
-  // Carregar JSON de produtos
+  // Carregar produtos via API pública do Supabase
   async function loadProducts() {
     try {
-      const response = await fetch('data/produtos.json');
+      const urlParams = new URLSearchParams(window.location.search);
+      const slug = urlParams.get('loja') || urlParams.get('slug') || '';
+      const qs = slug ? `?slug=${encodeURIComponent(slug)}&t=${Date.now()}` : `?t=${Date.now()}`;
+      const response = await fetch(`/api/loja-publica${qs}`, { cache: 'no-store' });
       if (!response.ok) throw new Error('Erro ao carregar dados dos produtos');
-      allProducts = await response.json();
+      const data = await response.json();
+      allProducts = Array.isArray(data.produtos) ? data.produtos : (Array.isArray(data) ? data : []);
+
+      // Sincroniza tema se retornado na mesma chamada
+      if (data.config && window.MimiTema && typeof window.MimiTema.aplicarTema === 'function') {
+        window.MimiTema.aplicarTema(data.config, true);
+      }
+
       applyFiltersAndRender();
     } catch (error) {
       console.error(error);
@@ -241,7 +251,21 @@
 
     if (products.length === 0) {
       productGrid.innerHTML = '';
-      if (emptyState) emptyState.classList.remove('hidden');
+      if (emptyState) {
+        emptyState.classList.remove('hidden');
+        const emptyTitle = emptyState.querySelector('h3');
+        const emptyDesc = emptyState.querySelector('p');
+        const btnVerTodas = document.getElementById('btn-ver-todas-ofertas');
+        if (allProducts.length === 0) {
+          if (emptyTitle) emptyTitle.textContent = 'Nenhum achadinho publicado ainda';
+          if (emptyDesc) emptyDesc.textContent = 'Novas ofertas selecionadas serão publicadas em breve. Fique atento às atualizações!';
+          if (btnVerTodas && btnVerTodas.parentElement) btnVerTodas.parentElement.classList.add('hidden');
+        } else {
+          if (emptyTitle) emptyTitle.textContent = 'Nenhum achadinho encontrado nesta categoria';
+          if (emptyDesc) emptyDesc.textContent = 'Novas ofertas são mineradas e adicionadas diariamente pela nossa curadoria.';
+          if (btnVerTodas && btnVerTodas.parentElement) btnVerTodas.parentElement.classList.remove('hidden');
+        }
+      }
       return;
     }
 

@@ -983,7 +983,7 @@
         })
       });
 
-      showToast(`${itensParaPublicar.length} ofertas publicadas no GitHub!`);
+      showToast(`${itensParaPublicar.length} ofertas publicadas na vitrine em tempo real!`);
       mineradosSelectedIds.clear();
       updateSelectedCounter();
       renderMinerados();
@@ -998,19 +998,14 @@
 
   // ================= CARREGAR E GERENCIAR PUBLICADOS (NO AR) =================
   async function loadPublicados() {
-    if (!adminPassword) return;
-
     publicadosListDiv.innerHTML = `
       <div class="text-center py-8 text-slate-500 text-xs">
-        Carregando catálogo atual do GitHub...
+        Carregando catálogo em tempo real...
       </div>
     `;
 
     try {
-      const data = await safeFetchJson(API_PUBLICAR, {
-        method: 'GET',
-        headers: { 'x-admin-password': adminPassword }
-      });
+      const data = await safeFetchJson(`/api/loja-publica?t=${Date.now()}`);
 
       publicadosList = data.produtos || [];
       badgeTotalPublicados.textContent = publicadosList.length;
@@ -1021,7 +1016,7 @@
     } catch (err) {
       publicadosListDiv.innerHTML = `
         <div class="p-4 bg-red-950/40 border border-red-800 rounded-2xl text-center text-xs text-red-300">
-          Erro ao carregar do GitHub: ${err.message}
+          Erro ao carregar catálogo: ${err.message}
         </div>
       `;
     }
@@ -1210,7 +1205,7 @@
   // ================= AÇÕES DESTRUTIVAS =================
   async function removerProdutoDoSite(id) {
     try {
-      showToast('Removendo produto no GitHub...');
+      showToast('Removendo produto em tempo real...');
       await safeFetchJson(API_PUBLICAR, {
         method: 'POST',
         headers: {
@@ -1234,14 +1229,14 @@
     const count = publicadosSelectedIds.size;
     if (count === 0) return;
 
-    const confirma = confirm(`Tem certeza que deseja excluir ${count} produto(s) selecionado(s) da vitrine? Esta ação atualizará o site em commit único.`);
+    const confirma = confirm(`Tem certeza que deseja excluir ${count} produto(s) selecionado(s) da vitrine? A remoção será imediata em tempo real.`);
     if (!confirma) return;
 
     btnExcluirLoteConfirmar.disabled = true;
     btnExcluirLoteLabel.textContent = 'Excluindo...';
 
     try {
-      showToast(`Excluindo ${count} produtos em commit único no GitHub...`);
+      showToast(`Excluindo ${count} produtos em tempo real...`);
       await safeFetchJson(API_PUBLICAR, {
         method: 'POST',
         headers: {
@@ -1254,7 +1249,7 @@
         })
       });
 
-      showToast(`${count} produtos removidos com sucesso em commit único!`);
+      showToast(`${count} produtos removidos com sucesso em tempo real!`);
       publicadosSelectedIds.clear();
       if (checkboxSelectAllPublicados) checkboxSelectAllPublicados.checked = false;
       updatePublicadosSelectionUI();
@@ -1278,7 +1273,7 @@
     if (!confirma) return;
 
     try {
-      showToast('Limpando toda a vitrine no GitHub...');
+      showToast('Limpando toda a vitrine em tempo real...');
       await safeFetchJson(API_PUBLICAR, {
         method: 'POST',
         headers: {
@@ -1290,7 +1285,7 @@
         })
       });
 
-      showToast('Todos os produtos foram removidos da vitrine!');
+      showToast('Todos os produtos foram removidos da vitrine em tempo real!');
       publicadosSelectedIds.clear();
       if (checkboxSelectAllPublicados) checkboxSelectAllPublicados.checked = false;
       updatePublicadosSelectionUI();
@@ -2841,13 +2836,20 @@
     }
   }
 
-  function carregarConfigFormulario() {
-    const config = (window.MimiTema && window.MimiTema.getConfig()) || {
+  async function carregarConfigFormulario() {
+    let config = (window.MimiTema && window.MimiTema.getConfig()) || {
       nomeLoja: 'Mimi Ofertas',
       slogan: 'Os melhores achadinhos da Shopee selecionados para você',
       logoUrl: '',
       cores: PALETAS_PRESETS.laranja
     };
+
+    try {
+      const data = await safeFetchJson(`/api/loja-publica?t=${Date.now()}`);
+      if (data && data.config) {
+        config = data.config;
+      }
+    } catch (_) {}
 
     const nomeInput = document.getElementById('theme-input-nome');
     const sloganInput = document.getElementById('theme-input-slogan');
@@ -2947,7 +2949,7 @@
 
     // Estado visual de carregamento
     if (btnSalvar) btnSalvar.disabled = true;
-    if (labelSalvar) labelSalvar.textContent = 'Gravando no GitHub e Vercel...';
+    if (labelSalvar) labelSalvar.textContent = 'Gravando no Supabase em tempo real...';
     if (iconSalvar) {
       iconSalvar.innerHTML = `
         <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
@@ -2985,7 +2987,7 @@
       if (urlInput) urlInput.value = configSalva.logoUrl || '';
 
       updateLivePreview();
-      showToast('Personalização salva com sucesso! O site público será atualizado no deploy em ~1 minuto.');
+      showToast('Personalização salva com sucesso no Supabase em tempo real!');
     } catch (err) {
       console.error('Erro ao salvar personalização:', err);
       showToast(`Erro ao salvar: ${err.message}`, true);

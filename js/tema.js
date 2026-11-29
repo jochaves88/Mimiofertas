@@ -255,13 +255,18 @@
     aplicarVariaveisCSS(DEFAULT_CONFIG);
   }
 
-  // Busca em paralelo /data/config.json para sincronizar atualizações recentes
+  // Busca em paralelo /api/loja-publica para sincronizar atualizações em tempo real
   async function carregarConfigRemota() {
     try {
-      const url = `/data/config.json?t=${Date.now()}`;
+      const urlParams = new URLSearchParams(window.location.search);
+      const slug = urlParams.get('loja') || urlParams.get('slug') || '';
+      const qs = slug ? `?slug=${encodeURIComponent(slug)}&t=${Date.now()}` : `?t=${Date.now()}`;
+      const url = `/api/loja-publica${qs}`;
+
       const res = await fetch(url, { cache: 'no-store' });
       if (res.ok) {
-        const remoteConfig = await res.json();
+        const data = await res.json();
+        const remoteConfig = data.config || (data.cores ? data : null);
         if (remoteConfig && remoteConfig.cores) {
           aplicarTema(remoteConfig, true);
         }

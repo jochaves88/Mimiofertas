@@ -1,5 +1,11 @@
+/**
+ * API de Salvamento de Configuração White-Label
+ * Migrado para PostgreSQL via Supabase REST API nativa
+ */
+
 const fs = require('fs');
 const path = require('path');
+const { supabaseRequest, getLojaPorSlug, getEnvConfig } = require('./_supabase');
 
 function checkAuth(req) {
   const adminPassword = process.env.ADMIN_PASSWORD;
@@ -9,10 +15,6 @@ function checkAuth(req) {
   }
   return true;
 }
-
-const GITHUB_REPO = process.env.GITHUB_REPO || 'jochaves88/Mimiofertas';
-const GITHUB_BRANCH = process.env.GITHUB_BRANCH || 'main';
-const FILE_PATH = 'data/config.json';
 
 const DEFAULT_CONFIG = {
   nomeLoja: 'Mimi Ofertas',
@@ -47,66 +49,6 @@ function sanitizeHexColor(color, fallback) {
     }
   }
   return fallback;
-}
-
-async function getFileFromGithub(token) {
-  const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${FILE_PATH}?ref=${GITHUB_BRANCH}`;
-  const res = await fetch(url, {
-    headers: {
-      'Authorization': `Bearer ${token}`,
-      'Accept': 'application/vnd.github.v3+json',
-      'User-Agent': 'MimiOfertas-VercelFunction'
-    }
-  });
-
-  if (res.status === 404) {
-    return { sha: null, config: DEFAULT_CONFIG };
-  }
-
-  if (!res.ok) {
-    const errorText = await res.text();
-    throw new Error(`Erro ao obter arquivo do GitHub (${res.status}): ${errorText}`);
-  }
-
-  const data = await res.json();
-  const content = Buffer.from(data.content, 'base64').toString('utf-8');
-  return {
-    sha: data.sha,
-    config: JSON.parse(content)
-  };
-}
-
-async function updateFileOnGithub(token, sha, configData, commitMessage) {
-  const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${FILE_PATH}`;
-  const contentBase64 = Buffer.from(JSON.stringify(configData, null, 2), 'utf-8').toString('base64');
-
-  const body = {
-    message: commitMessage || 'chore: atualiza personalizacao white-label data/config.json via painel',
-    content: contentBase64,
-    branch: GITHUB_BRANCH
-  };
-
-  if (sha) {
-    body.sha = sha;
-  }
-
-  const res = await fetch(url, {
-    method: 'PUT',
-    headers: {
-      'Authorization': `Bearer ${token}`,
-      'Accept': 'application/vnd.github.v3+json',
-      'Content-Type': 'application/json',
-      'User-Agent': 'MimiOfertas-VercelFunction'
-    },
-    body: JSON.stringify(body)
-  });
-
-  if (!res.ok) {
-    const errorText = await res.text();
-    throw new Error(`Erro ao comitar no GitHub (${res.status}): ${errorText}`);
-  }
-
-  return await res.json();
 }
 
 async function uploadToImgBB(base64Image, apiKey) {
@@ -144,29 +86,33 @@ module.exports = async (req, res) => {
     return res.status(401).json({ error: 'Não autorizado. Senha inválida.' });
   }
 
+  const { supabaseUrl, serviceRoleKey } = getEnvConfig();
+  const slugParam = (req.query?.slug || req.query?.loja || '').trim();
+
   // GET: Consultar configuração atual
   if (req.method === 'GET') {
-    try {
-      const token = process.env.GITHUB_TOKEN;
-      if (token) {
-        const { config } = await getFileFromGithub(token);
-        return res.status(200).json({ ok: true, config });
-      }
-
-      // Fallback local caso sem token
-      const localPath = path.join(process.cwd(), 'data', 'config.json');
-      if (fs.existsSync(localPath)) {
-        const content = fs.readFileSync(localPath, 'utf-8');
-        return res.status(200).json({ ok: true, config: JSON.parse(content) });
-      }
-
+    if (!supabaseUrl || !serviceRoleKey) {
       return res.status(200).json({ ok: true, config: DEFAULT_CONFIG });
+    }
+
+    try {
+      const loja = await getLojaPorSlug(slugParam);
+      const config = {
+        nomeLoja: loja.nome_loja || DEFAULT_CONFIG.nomeLoja,
+        slogan: loja.slogan || DEFAULT_CONFIG.slogan,
+        logoUrl: loja.logo_url || '',
+        cores: {
+          ...DEFAULT_CONFIG.cores,
+          ...(loja.cores || {})
+        }
+      };
+      return res.status(200).json({ ok: true, config });
     } catch (err) {
-      return res.status(500).json({ error: `Erro ao buscar config: ${err.message}` });
+      return res.status(500).json({ error: `Erro ao buscar config da loja: ${err.message}` });
     }
   }
 
-  // POST: Atualizar configuração
+  // POST: Atualizar configuração no Supabase
   if (req.method === 'POST') {
     try {
       const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
@@ -187,7 +133,6 @@ module.exports = async (req, res) => {
             finalLogoUrl = await uploadToImgBB(body.logoBase64, imgbbKey);
           } catch (uploadErr) {
             console.warn('Aviso: Falha no ImgBB, aplicando fallback:', uploadErr.message);
-            // Fallback se upload falhar: salva base64 se pequeno
             if (body.logoBase64.length <= 300000) {
               finalLogoUrl = body.logoBase64;
             }
@@ -222,36 +167,51 @@ module.exports = async (req, res) => {
         cores
       };
 
-      // Atualiza arquivo localmente se possível (ex: desenvolvimento local)
+      // Atualiza arquivo local data/config.json se disponível
       try {
         const localPath = path.join(process.cwd(), 'data', 'config.json');
-        fs.writeFileSync(localPath, JSON.stringify(novaConfig, null, 2), 'utf-8');
-      } catch (e) {
-        // Ignora erro em ambiente serverless readonly
-      }
+        if (fs.existsSync(localPath)) {
+          fs.writeFileSync(localPath, JSON.stringify(novaConfig, null, 2), 'utf-8');
+        }
+      } catch (_) {}
 
-      // Atualização no GitHub para persistência e deploy na Vercel
-      const token = process.env.GITHUB_TOKEN;
-      if (!token) {
-        // Em dev local sem token, retorna ok com a gravação local
+      // Gravação no Supabase
+      if (!supabaseUrl || !serviceRoleKey) {
         return res.status(200).json({
           ok: true,
           config: novaConfig,
-          aviso: 'Salvo localmente. Defina GITHUB_TOKEN na Vercel para deploy automático permanente.'
+          aviso: 'Salvo localmente. Configure SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY para persistência em nuvem.'
         });
       }
 
-      const { sha } = await getFileFromGithub(token);
-      await updateFileOnGithub(token, sha, novaConfig, `chore: atualiza personalizacao white-label data/config.json via painel`);
+      const loja = await getLojaPorSlug(slugParam);
+
+      await supabaseRequest(
+        `/rest/v1/lojas?id=eq.${encodeURIComponent(loja.id)}`,
+        {
+          method: 'PATCH',
+          headers: {
+            'Prefer': 'return=representation'
+          },
+          body: JSON.stringify({
+            nome_loja: nomeLoja,
+            slogan: slogan,
+            logo_url: finalLogoUrl,
+            cores: cores,
+            atualizado_em: new Date().toISOString()
+          })
+        }
+      );
 
       return res.status(200).json({
         ok: true,
-        config: novaConfig
+        config: novaConfig,
+        message: 'Personalização atualizada com sucesso no banco Supabase em tempo real!'
       });
     } catch (err) {
-      console.error('Erro em salvar-config:', err);
+      console.error('Erro em salvar-config:', err.message);
       return res.status(500).json({
-        error: `Erro ao salvar configuração: ${err.message}`
+        error: `Erro ao salvar configuração no Supabase: ${err.message}`
       });
     }
   }
