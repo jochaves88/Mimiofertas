@@ -134,8 +134,10 @@
   // Tabs
   const tabBtnMinerar = document.getElementById('tab-btn-minerar');
   const tabBtnPublicados = document.getElementById('tab-btn-publicados');
+  const tabBtnPersonalizar = document.getElementById('tab-btn-personalizar');
   const tabMinerar = document.getElementById('tab-minerar');
   const tabPublicados = document.getElementById('tab-publicados');
+  const tabPersonalizar = document.getElementById('tab-personalizar');
   const badgeTotalPublicados = document.getElementById('badge-total-publicados');
 
   // Filtros Accordion
@@ -314,6 +316,9 @@
     if (adminPassword) {
       loginModal.classList.add('hidden');
       loadPublicados();
+      if (typeof carregarConfigFormulario === 'function') {
+        carregarConfigFormulario();
+      }
     } else {
       loginModal.classList.remove('hidden');
     }
@@ -405,6 +410,9 @@
         publicadosList = data.produtos || [];
         badgeTotalPublicados.textContent = publicadosList.length;
         renderPublicados();
+        if (typeof carregarConfigFormulario === 'function') {
+          carregarConfigFormulario();
+        }
       } catch (err) {
         loginError.textContent = err.message || 'Erro na autenticação.';
         loginError.classList.remove('hidden');
@@ -429,6 +437,7 @@
     // Tabs
     tabBtnMinerar.addEventListener('click', () => switchTab('minerar'));
     tabBtnPublicados.addEventListener('click', () => switchTab('publicados'));
+    tabBtnPersonalizar.addEventListener('click', () => switchTab('personalizar'));
 
     // Accordion Filtros Geral
     btnToggleFiltros.addEventListener('click', () => {
@@ -507,6 +516,9 @@
         if (checkboxSelectAllPublicados) checkboxSelectAllPublicados.checked = false;
         updatePublicadosSelectionUI();
         renderPublicados();
+        if (typeof carregarConfigFormulario === 'function') {
+          carregarConfigFormulario();
+        }
       });
     }
 
@@ -525,29 +537,50 @@
 
     // Modal Estúdio IA do Produto
     setupAiStudioEvents();
+
+    // Personalização White-Label
+    setupPersonalizacaoEvents();
   }
 
   function switchTab(tab) {
     activeTab = tab;
+
+    // Reset botões de aba
+    [tabBtnMinerar, tabBtnPublicados, tabBtnPersonalizar].forEach(btn => {
+      if (btn) {
+        btn.classList.remove('border-orange-500', 'text-orange-400');
+        btn.classList.add('border-transparent', 'text-slate-400');
+      }
+    });
+
     if (tab === 'minerar') {
       tabMinerar.classList.remove('hidden');
       tabPublicados.classList.add('hidden');
+      if (tabPersonalizar) tabPersonalizar.classList.add('hidden');
       tabBtnMinerar.classList.add('border-orange-500', 'text-orange-400');
       tabBtnMinerar.classList.remove('border-transparent', 'text-slate-400');
-      tabBtnPublicados.classList.remove('border-orange-500', 'text-orange-400');
-      tabBtnPublicados.classList.add('border-transparent', 'text-slate-400');
       mobileActionBarMinerar.classList.remove('hidden');
       mobileActionBarExcluir.classList.add('hidden');
-    } else {
+    } else if (tab === 'publicados') {
       tabMinerar.classList.add('hidden');
       tabPublicados.classList.remove('hidden');
+      if (tabPersonalizar) tabPersonalizar.classList.add('hidden');
       tabBtnPublicados.classList.add('border-orange-500', 'text-orange-400');
       tabBtnPublicados.classList.remove('border-transparent', 'text-slate-400');
-      tabBtnMinerar.classList.remove('border-orange-500', 'text-orange-400');
-      tabBtnMinerar.classList.add('border-transparent', 'text-slate-400');
       mobileActionBarMinerar.classList.add('hidden');
       updatePublicadosSelectionUI();
       loadPublicados();
+    } else if (tab === 'personalizar') {
+      tabMinerar.classList.add('hidden');
+      tabPublicados.classList.add('hidden');
+      if (tabPersonalizar) tabPersonalizar.classList.remove('hidden');
+      tabBtnPersonalizar.classList.add('border-orange-500', 'text-orange-400');
+      tabBtnPersonalizar.classList.remove('border-transparent', 'text-slate-400');
+      mobileActionBarMinerar.classList.add('hidden');
+      mobileActionBarExcluir.classList.add('hidden');
+      if (typeof carregarConfigFormulario === 'function') {
+        carregarConfigFormulario();
+      }
     }
   }
 
@@ -1102,6 +1135,9 @@
         }
         updatePublicadosSelectionUI();
         renderPublicados();
+        if (typeof carregarConfigFormulario === 'function') {
+          carregarConfigFormulario();
+        }
       });
     });
 
@@ -2604,8 +2640,478 @@
         aiActiveUgcByItem.set(itemId, currentAiStudioUgcResult);
         renderMinerados();
         renderPublicados();
+        if (typeof carregarConfigFormulario === 'function') {
+          carregarConfigFormulario();
+        }
         showToast('Imagem UGC aplicada ao card na sessão!');
       });
+    }
+  }
+
+  // ================= ABA PERSONALIZAR (WHITE-LABEL) =================
+  const PALETAS_PRESETS = {
+    laranja: {
+      primaria: '#ee4d2d',
+      secundaria: '#ff7337',
+      fundo: '#f8fafc',
+      texto: '#0f172a',
+      botaoTexto: '#ffffff'
+    },
+    rosa: {
+      primaria: '#db2777',
+      secundaria: '#f472b6',
+      fundo: '#fdf2f8',
+      texto: '#1f2937',
+      botaoTexto: '#ffffff'
+    },
+    azul: {
+      primaria: '#2563eb',
+      secundaria: '#3b82f6',
+      fundo: '#f8fafc',
+      texto: '#0f172a',
+      botaoTexto: '#ffffff'
+    },
+    verde: {
+      primaria: '#059669',
+      secundaria: '#10b981',
+      fundo: '#f8fafc',
+      texto: '#0f172a',
+      botaoTexto: '#ffffff'
+    },
+    preto: {
+      primaria: '#18181b',
+      secundaria: '#d97706',
+      fundo: '#fafafa',
+      texto: '#18181b',
+      botaoTexto: '#ffffff'
+    }
+  };
+
+  let currentLogoBase64 = '';
+  let logoRemovida = false;
+  let activePresetKey = 'laranja';
+
+  function resizeImageInCanvas(file, maxWidth = 400) {
+    return new Promise((resolve, reject) => {
+      if (!file || !file.type.startsWith('image/')) {
+        return reject(new Error('Formato de arquivo inválido. Envie uma imagem válida.'));
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          let width = img.width;
+          let height = img.height;
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.clearRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0, width, height);
+          const mimeType = file.type === 'image/jpeg' ? 'image/jpeg' : 'image/png';
+          const dataUrl = canvas.toDataURL(mimeType, 0.92);
+          resolve(dataUrl);
+        };
+        img.onerror = () => reject(new Error('Falha ao decodificar imagem no navegador.'));
+        img.src = e.target.result;
+      };
+      reader.onerror = () => reject(new Error('Erro na leitura do arquivo.'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function getContrasteBotao(hex) {
+    if (window.MimiTema && typeof window.MimiTema.getContrasteTexto === 'function') {
+      return window.MimiTema.getContrasteTexto(hex);
+    }
+    return '#ffffff';
+  }
+
+  function updateLivePreview() {
+    const nomeInput = document.getElementById('theme-input-nome');
+    const sloganInput = document.getElementById('theme-input-slogan');
+    const urlInput = document.getElementById('theme-input-logo-url');
+    const pickerPrimaria = document.getElementById('theme-picker-primaria');
+    const pickerSecundaria = document.getElementById('theme-picker-secundaria');
+    const pickerFundo = document.getElementById('theme-picker-fundo');
+    const pickerTexto = document.getElementById('theme-picker-texto');
+
+    const nome = (nomeInput?.value || '').trim() || 'Mimi Ofertas';
+    const slogan = (sloganInput?.value || '').trim() || 'Os melhores achadinhos da Shopee selecionados para você';
+    const primaria = pickerPrimaria?.value || '#ee4d2d';
+    const secundaria = pickerSecundaria?.value || '#ff7337';
+    const fundo = pickerFundo?.value || '#f8fafc';
+    const texto = pickerTexto?.value || '#0f172a';
+    const botaoTexto = getContrasteBotao(primaria);
+
+    // Determina logo ativa
+    let logoSrc = '';
+    if (currentLogoBase64) {
+      logoSrc = currentLogoBase64;
+    } else if (urlInput?.value && !logoRemovida) {
+      logoSrc = urlInput.value.trim();
+    }
+
+    // Preview do card de upload de logo
+    const previewBox = document.getElementById('theme-logo-preview-box');
+    const previewImg = document.getElementById('theme-logo-preview-img');
+    const previewInfo = document.getElementById('theme-logo-info-text');
+
+    if (previewBox && previewImg) {
+      if (logoSrc) {
+        previewImg.src = logoSrc;
+        previewBox.classList.remove('hidden');
+        if (previewInfo) {
+          previewInfo.textContent = currentLogoBase64 ? 'Imagem carregada do aparelho' : 'URL pública carregada';
+        }
+      } else {
+        previewBox.classList.add('hidden');
+        previewImg.src = '';
+      }
+    }
+
+    // Elementos da Prévia ao Vivo
+    const container = document.getElementById('live-preview-container');
+    const elNome = document.getElementById('live-preview-nome');
+    const elSlogan = document.getElementById('live-preview-slogan');
+    const elLogoBox = document.getElementById('live-preview-logo-box');
+    const elHero = document.getElementById('live-preview-hero');
+    const elHeroTitle = document.getElementById('live-preview-hero-title');
+    const elHeroSub = document.getElementById('live-preview-hero-sub');
+    const elShopeeBtn = document.getElementById('live-preview-shopee-btn');
+    const elBadgeDesconto = document.getElementById('live-preview-badge-desconto');
+    const elPreco = document.getElementById('live-preview-preco');
+    const elCtaBtn = document.getElementById('live-preview-cta-btn');
+
+    if (container) {
+      container.style.backgroundColor = fundo;
+      container.style.color = texto;
+    }
+
+    if (elNome) elNome.textContent = nome;
+    if (elSlogan) elSlogan.textContent = slogan.length > 25 ? slogan.slice(0, 25) + '...' : slogan;
+
+    if (elHero) {
+      elHero.style.background = `linear-gradient(135deg, ${primaria} 0%, ${secundaria} 100%)`;
+    }
+    if (elHeroTitle) {
+      elHeroTitle.textContent = `Os Melhores Achadinhos de ${nome}`;
+    }
+    if (elHeroSub) {
+      elHeroSub.textContent = slogan;
+    }
+
+    if (elShopeeBtn) {
+      elShopeeBtn.style.background = `linear-gradient(135deg, ${primaria} 0%, ${secundaria} 100%)`;
+      elShopeeBtn.style.color = botaoTexto;
+    }
+
+    if (elBadgeDesconto) {
+      elBadgeDesconto.style.backgroundColor = primaria;
+      elBadgeDesconto.style.color = botaoTexto;
+    }
+
+    if (elPreco) {
+      elPreco.style.color = primaria;
+    }
+
+    if (elCtaBtn) {
+      elCtaBtn.style.backgroundColor = primaria;
+      elCtaBtn.style.color = botaoTexto;
+    }
+
+    if (elLogoBox) {
+      if (logoSrc) {
+        elLogoBox.innerHTML = `
+          <img src="${logoSrc}" alt="${nome}" class="h-7 sm:h-8 max-w-[100px] object-contain rounded" />
+        `;
+      } else {
+        elLogoBox.innerHTML = `
+          <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-white flex items-center justify-center font-bold text-xs shadow-sm transition-all" style="background: linear-gradient(135deg, ${primaria} 0%, ${secundaria} 100%);">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+          </div>
+        `;
+      }
+    }
+  }
+
+  function carregarConfigFormulario() {
+    const config = (window.MimiTema && window.MimiTema.getConfig()) || {
+      nomeLoja: 'Mimi Ofertas',
+      slogan: 'Os melhores achadinhos da Shopee selecionados para você',
+      logoUrl: '',
+      cores: PALETAS_PRESETS.laranja
+    };
+
+    const nomeInput = document.getElementById('theme-input-nome');
+    const sloganInput = document.getElementById('theme-input-slogan');
+    const urlInput = document.getElementById('theme-input-logo-url');
+
+    if (nomeInput) nomeInput.value = config.nomeLoja || '';
+    if (sloganInput) sloganInput.value = config.slogan || '';
+    if (urlInput) urlInput.value = config.logoUrl || '';
+
+    const cores = config.cores || PALETAS_PRESETS.laranja;
+    setColorInputs('primaria', cores.primaria || '#ee4d2d');
+    setColorInputs('secundaria', cores.secundaria || '#ff7337');
+    setColorInputs('fundo', cores.fundo || '#f8fafc');
+    setColorInputs('texto', cores.texto || '#0f172a');
+
+    currentLogoBase64 = '';
+    logoRemovida = false;
+
+    updatePresetHighlight();
+    updateLivePreview();
+  }
+
+  function setColorInputs(campo, hex) {
+    const picker = document.getElementById(`theme-picker-${campo}`);
+    const hexInput = document.getElementById(`theme-hex-${campo}`);
+    if (picker) picker.value = hex;
+    if (hexInput) hexInput.value = hex;
+  }
+
+  function updatePresetHighlight() {
+    const cards = document.querySelectorAll('.preset-card');
+    cards.forEach(card => {
+      const presetKey = card.getAttribute('data-preset');
+      if (presetKey === activePresetKey) {
+        card.classList.add('ring-2', 'ring-orange-500/40', 'border-orange-500/50', 'bg-slate-800/80');
+        card.classList.remove('border-slate-700', 'bg-slate-800/50');
+      } else {
+        card.classList.remove('ring-2', 'ring-orange-500/40', 'border-orange-500/50', 'bg-slate-800/80');
+        card.classList.add('border-slate-700', 'bg-slate-800/50');
+      }
+    });
+  }
+
+  function aplicarPreset(presetKey) {
+    const preset = PALETAS_PRESETS[presetKey];
+    if (!preset) return;
+    activePresetKey = presetKey;
+
+    setColorInputs('primaria', preset.primaria);
+    setColorInputs('secundaria', preset.secundaria);
+    setColorInputs('fundo', preset.fundo);
+    setColorInputs('texto', preset.texto);
+
+    updatePresetHighlight();
+    updateLivePreview();
+  }
+
+  async function salvarPersonalizacao() {
+    if (!adminPassword) {
+      showToast('Autenticação necessária. Faça login novamente.', true);
+      return;
+    }
+
+    const btnSalvar = document.getElementById('btn-salvar-personalizacao');
+    const iconSalvar = document.getElementById('icon-salvar-personalizacao');
+    const labelSalvar = document.getElementById('label-salvar-personalizacao');
+
+    const nomeInput = document.getElementById('theme-input-nome');
+    const sloganInput = document.getElementById('theme-input-slogan');
+    const urlInput = document.getElementById('theme-input-logo-url');
+
+    const pickerPrimaria = document.getElementById('theme-picker-primaria');
+    const pickerSecundaria = document.getElementById('theme-picker-secundaria');
+    const pickerFundo = document.getElementById('theme-picker-fundo');
+    const pickerTexto = document.getElementById('theme-picker-texto');
+
+    const nomeLoja = (nomeInput?.value || '').trim() || 'Mimi Ofertas';
+    const slogan = (sloganInput?.value || '').trim() || 'Os melhores achadinhos da Shopee selecionados para você';
+    const logoUrl = (urlInput?.value || '').trim();
+
+    const cores = {
+      primaria: pickerPrimaria?.value || '#ee4d2d',
+      secundaria: pickerSecundaria?.value || '#ff7337',
+      fundo: pickerFundo?.value || '#f8fafc',
+      texto: pickerTexto?.value || '#0f172a',
+      botaoTexto: getContrasteBotao(pickerPrimaria?.value || '#ee4d2d')
+    };
+
+    const payload = {
+      nomeLoja,
+      slogan,
+      logoUrl: logoRemovida ? '' : logoUrl,
+      logoBase64: currentLogoBase64 || undefined,
+      removerLogo: logoRemovida,
+      cores
+    };
+
+    // Estado visual de carregamento
+    if (btnSalvar) btnSalvar.disabled = true;
+    if (labelSalvar) labelSalvar.textContent = 'Gravando no GitHub e Vercel...';
+    if (iconSalvar) {
+      iconSalvar.innerHTML = `
+        <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+        </svg>
+      `;
+    }
+
+    try {
+      const data = await safeFetchJson('/api/salvar-config', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-password': adminPassword
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!data.ok && !data.config) {
+        throw new Error(data.error || 'Erro desconhecido ao salvar.');
+      }
+
+      const configSalva = data.config || { nomeLoja, slogan, logoUrl, cores };
+
+      // Atualiza o tema no navegador instantaneamente
+      if (window.MimiTema && typeof window.MimiTema.aplicarTema === 'function') {
+        window.MimiTema.aplicarTema(configSalva, true);
+      } else {
+        localStorage.setItem('mimi_site_config', JSON.stringify(configSalva));
+      }
+
+      currentLogoBase64 = '';
+      logoRemovida = false;
+      if (urlInput) urlInput.value = configSalva.logoUrl || '';
+
+      updateLivePreview();
+      showToast('Personalização salva com sucesso! O site público será atualizado no deploy em ~1 minuto.');
+    } catch (err) {
+      console.error('Erro ao salvar personalização:', err);
+      showToast(`Erro ao salvar: ${err.message}`, true);
+    } finally {
+      if (btnSalvar) btnSalvar.disabled = false;
+      if (labelSalvar) labelSalvar.textContent = 'Salvar Personalização';
+      if (iconSalvar) {
+        iconSalvar.innerHTML = `
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/>
+        `;
+      }
+    }
+  }
+
+  function setupPersonalizacaoEvents() {
+    const nomeInput = document.getElementById('theme-input-nome');
+    const sloganInput = document.getElementById('theme-input-slogan');
+    const urlInput = document.getElementById('theme-input-logo-url');
+    const fileInput = document.getElementById('theme-input-logo-file');
+    const btnTriggerUpload = document.getElementById('theme-btn-trigger-upload');
+    const uploadLabel = document.getElementById('theme-upload-status-label');
+    const btnRemoverLogo = document.getElementById('theme-btn-remover-logo');
+    const btnRestaurarPadrao = document.getElementById('theme-btn-restaurar-padrao');
+    const btnSalvar = document.getElementById('btn-salvar-personalizacao');
+
+    // Inputs de texto
+    if (nomeInput) nomeInput.addEventListener('input', updateLivePreview);
+    if (sloganInput) sloganInput.addEventListener('input', updateLivePreview);
+
+    // Input URL da logo
+    if (urlInput) {
+      urlInput.addEventListener('input', () => {
+        currentLogoBase64 = '';
+        logoRemovida = false;
+        updateLivePreview();
+      });
+    }
+
+    // Trigger de upload
+    if (btnTriggerUpload && fileInput) {
+      btnTriggerUpload.addEventListener('click', () => fileInput.click());
+    }
+
+    // Upload de arquivo com redimensionamento em Canvas
+    if (fileInput) {
+      fileInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        if (uploadLabel) uploadLabel.textContent = 'Processando e redimensionando...';
+
+        try {
+          const resizedDataUrl = await resizeImageInCanvas(file, 400);
+          currentLogoBase64 = resizedDataUrl;
+          logoRemovida = false;
+          if (urlInput) urlInput.value = '';
+
+          if (uploadLabel) uploadLabel.textContent = `Imagem carregada: ${file.name}`;
+          updateLivePreview();
+          showToast('Logotipo otimizado com sucesso!');
+        } catch (err) {
+          showToast(`Erro na imagem: ${err.message}`, true);
+          if (uploadLabel) uploadLabel.textContent = 'Escolher imagem do celular ou PC';
+        }
+      });
+    }
+
+    // Botão remover logo
+    if (btnRemoverLogo) {
+      btnRemoverLogo.addEventListener('click', () => {
+        currentLogoBase64 = '';
+        logoRemovida = true;
+        if (urlInput) urlInput.value = '';
+        if (fileInput) fileInput.value = '';
+        if (uploadLabel) uploadLabel.textContent = 'Escolher imagem do celular ou PC';
+        updateLivePreview();
+        showToast('Logotipo removido da prévia.');
+      });
+    }
+
+    // Presets de 1 clique
+    const presetCards = document.querySelectorAll('.preset-card');
+    presetCards.forEach(card => {
+      card.addEventListener('click', () => {
+        const presetKey = card.getAttribute('data-preset');
+        if (presetKey) aplicarPreset(presetKey);
+      });
+    });
+
+    // Sincronização de pickers de cor e inputs hex
+    ['primaria', 'secundaria', 'fundo', 'texto'].forEach(campo => {
+      const picker = document.getElementById(`theme-picker-${campo}`);
+      const hexInput = document.getElementById(`theme-hex-${campo}`);
+
+      if (picker && hexInput) {
+        picker.addEventListener('input', () => {
+          hexInput.value = picker.value.toLowerCase();
+          activePresetKey = '';
+          updatePresetHighlight();
+          updateLivePreview();
+        });
+
+        hexInput.addEventListener('input', () => {
+          let val = hexInput.value.trim();
+          if (!val.startsWith('#') && val.length > 0) val = '#' + val;
+          if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+            picker.value = val;
+            activePresetKey = '';
+            updatePresetHighlight();
+            updateLivePreview();
+          }
+        });
+      }
+    });
+
+    // Restaurar Padrão
+    if (btnRestaurarPadrao) {
+      btnRestaurarPadrao.addEventListener('click', () => {
+        aplicarPreset('laranja');
+        showToast('Paleta padrão restaurada!');
+      });
+    }
+
+    // Botão Salvar
+    if (btnSalvar) {
+      btnSalvar.addEventListener('click', salvarPersonalizacao);
     }
   }
 

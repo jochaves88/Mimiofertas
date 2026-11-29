@@ -1,0 +1,12 @@
+{
+  "nomeLoja": "Mimi Ofertas",
+  "slogan": "Os melhores achadinhos da Shopee selecionados para você",
+  "logoUrl": "",
+  "cores": {
+    "primaria": "#ee4d2d",
+    "secundaria": "#ff7337",
+    "fundo": "#f8fafc",
+    "texto": "#0f172a",
+    "botaoTexto": "#ffffff"
+  }
+}

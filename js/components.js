@@ -49,16 +49,18 @@
             
             <!-- Logo & Brand -->
             <a href="index.html" class="flex items-center gap-2 group cursor-pointer focus:outline-none focus:ring-2 focus:ring-orange-500 rounded-lg p-1 shrink-0">
-              <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-orange-600 to-amber-400 flex items-center justify-center text-white shadow-md shadow-orange-500/20 group-hover:scale-105 transition-transform duration-200">
-                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                </svg>
+              <div data-brand-logo class="flex items-center shrink-0">
+                <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-orange-600 to-amber-400 flex items-center justify-center text-white shadow-md shadow-orange-500/20 group-hover:scale-105 transition-transform duration-200">
+                  <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                  </svg>
+                </div>
               </div>
               <div class="flex flex-col">
-                <span class="text-lg sm:text-xl font-black tracking-tight text-slate-900 group-hover:text-orange-600 transition-colors leading-none">
-                  Mimi<span class="text-orange-600">Ofertas</span>
+                <span data-brand-name class="text-lg sm:text-xl font-black tracking-tight text-slate-900 group-hover:text-orange-600 transition-colors leading-none">
+                  Mimi Ofertas
                 </span>
-                <span class="text-[9px] uppercase font-bold tracking-widest text-slate-600 mt-0.5">Achadinhos Shopee</span>
+                <span data-brand-slogan class="text-[9px] uppercase font-bold tracking-widest text-slate-600 mt-0.5">Achadinhos Shopee</span>
               </div>
             </a>
 
@@ -171,14 +173,16 @@
             <!-- Coluna 1: Marca & Missão -->
             <div class="space-y-3">
               <a href="index.html" class="flex items-center gap-2">
-                <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-orange-500 to-amber-400 flex items-center justify-center text-white shadow-md">
-                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                  </svg>
+                <div data-brand-logo class="flex items-center shrink-0">
+                  <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-orange-500 to-amber-400 flex items-center justify-center text-white shadow-md">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                  </div>
                 </div>
-                <span class="text-lg font-bold text-white tracking-tight">Mimi<span class="text-orange-500">Ofertas</span></span>
+                <span data-brand-name class="text-lg font-bold text-white tracking-tight">Mimi Ofertas</span>
               </a>
-              <p class="text-xs text-slate-400 leading-relaxed">
+              <p data-brand-slogan class="text-xs text-slate-400 leading-relaxed">
                 Sua vitrine diária de achadinhos, tendências e descontos imperdíveis na Shopee Brasil. Curadoria independente para transformar suas compras.
               </p>
               
@@ -213,7 +217,7 @@
             <div>
               <h4 class="text-xs sm:text-sm font-bold text-white uppercase tracking-wider mb-3">Institucional</h4>
               <ul class="space-y-1.5 text-xs">
-                <li><a href="sobre.html" class="hover:text-orange-400 transition-colors">Sobre a Mimi Ofertas</a></li>
+                <li><a href="sobre.html" class="hover:text-orange-400 transition-colors">Sobre Nós</a></li>
                 <li><a href="termos.html" class="hover:text-orange-400 transition-colors">Termos de Uso</a></li>
                 <li><a href="privacidade.html" class="hover:text-orange-400 transition-colors">Política de Privacidade</a></li>
                 <li><a href="termos.html#afiliados" class="hover:text-orange-400 transition-colors">Transparência de Afiliados</a></li>
@@ -225,7 +229,7 @@
             <div class="space-y-2.5">
               <h4 class="text-xs sm:text-sm font-bold text-white uppercase tracking-wider mb-3">Aviso de Afiliado</h4>
               <p class="text-[11px] text-slate-400 leading-relaxed">
-                O site <strong class="text-slate-200">Mimi Ofertas</strong> participa do Programa de Afiliados da Shopee. Podemos receber comissões por compras qualificadas sem qualquer custo adicional para o comprador. Preços e estoque sujeitos a alteração na loja parceira.
+                O site <strong class="text-slate-200" data-brand-name>Mimi Ofertas</strong> participa do Programa de Afiliados da Shopee. Podemos receber comissões por compras qualificadas sem qualquer custo adicional para o comprador. Preços e estoque sujeitos a alteração na loja parceira.
               </p>
               <div class="p-2 rounded-lg bg-slate-800/80 border border-slate-700/60 text-[10px] text-slate-300">
                 🔒 Navegação segura & links verificados.
@@ -236,7 +240,7 @@
 
           <!-- Linha Inferior com Copyright -->
           <div class="pt-6 mt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 gap-3 text-center sm:text-left">
-            <p>&copy; ${new Date().getFullYear()} Mimi Ofertas. Todos os direitos reservados.</p>
+            <p>&copy; ${new Date().getFullYear()} <span data-brand-name>Mimi Ofertas</span>. Todos os direitos reservados.</p>
             <p class="text-[10px] text-slate-500">
               Conformidade total com diretrizes oficiais Shopee, Pinterest e LGPD.
             </p>
@@ -246,14 +250,22 @@
     `;
   }
 
+  function syncThemeDOM() {
+    if (window.MimiTema && typeof window.MimiTema.atualizarDOM === 'function') {
+      window.MimiTema.atualizarDOM();
+    }
+  }
+
   // Executa quando o DOM carregar
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       renderHeader();
       renderFooter();
+      syncThemeDOM();
     });
   } else {
     renderHeader();
     renderFooter();
+    syncThemeDOM();
   }
 })();
